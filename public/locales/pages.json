@@ -1,0 +1,39 @@
+{
+  "pages": {
+    "en": {
+      "Aktiv": "Active",
+      "Aktiv schalten": "Activate",
+      "Aktive Frage": "Active question",
+      "Ersten Abend anlegen": "Create first night",
+      "Frage aktiv schalten": "Activate question",
+      "Frage schließen": "Close question",
+      "Fragen des Abends": "Questions of the night",
+      "Fragen erfassen": "Add questions",
+      "Heute ist Quizabend, aber keine Frage ist aktiv — die Teams sehen noch nichts.": "Today is quiz night, but no question is active — teams don't see anything yet.",
+      "Inaktiv": "Inactive",
+      "Keine Frage aktiv. Als Nächstes: „{0}“": "No question active. Next up: \"{0}\"",
+      "Lege deinen ersten Quizabend an, dann erscheinen hier Fragen, Tische und Rangliste.": "Create your first quiz night, then questions, tables and leaderboard will appear here.",
+      "Link & QR-Code für die Tische": "Link & QR code for the tables",
+      "Mitspielen": "Join",
+      "Neuer Abend": "New night",
+      "Noch kein Quizabend angelegt.": "No quiz night created yet.",
+      "Noch keine Antworten an diesem Abend.": "No answers for this night yet.",
+      "Noch keine Fragen erfasst.": "No questions added yet.",
+      "Noch keine Fragen für diesen Abend.": "No questions for this night yet.",
+      "Noch keine Tische angelegt.": "No tables created yet.",
+      "Plätze offen": "Seats available",
+      "Punkte": "Points",
+      "Punktetabelle": "Score table",
+      "Rangliste": "Leaderboard",
+      "Teamcode": "Team code",
+      "Tische anlegen": "Create tables",
+      "Tische des Abends": "Tables of the night",
+      "Vorn liegt {0}.": "{0} is in the lead.",
+      "{0} Plätze": "{0} seats",
+      "{0} am {1}: Noch keine Frage aktiv.": "{0} on {1}: No question active yet.",
+      "{0}: Aktiv ist Frage {1} — „{2}“. {3}": "{0}: Active question is {1} — \"{2}\". {3}",
+      "{0}: Keine Frage aktiv. Vorn liegt {1}.": "{0}: No question active. {1} is in the lead."
+    }
+  },
+  "v": 1
+}

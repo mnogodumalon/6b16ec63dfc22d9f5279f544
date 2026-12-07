@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "Quizabende": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "beginn"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es nur Stammdaten ohne numerische Felder oder Datumspaar gibt."
+    },
+    "Tische": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Pure master data for tables without a numeric chain or date pair, so no formulas or defaults apply."
+    },
+    "Fragen": {
+      "placeholders_set": 8,
+      "defaults_keys": [
+        "punkte"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es nur Stammdaten einer Frage ohne Rechenkette gibt."
+    },
+    "Antworten": {
+      "placeholders_set": 6,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formel, da es keine Datumspaare oder Mengen gibt und die Punkte der Frage von der Korrektheit der Antwort abhängen, was eine Fallunterscheidung wäre."
+    }
+  }
+}

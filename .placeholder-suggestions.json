@@ -1,0 +1,31 @@
+{
+  "QuizabendeDialog.tsx": {
+    "titel": "z. B. Pub-Quiz im Frühling",
+    "beginn": "Wann startet der Abend?",
+    "ort": "z. B. Kneipe am Markt",
+    "beschreibung": "Worum geht es an dem Abend?"
+  },
+  "TischeDialog.tsx": {
+    "abend": "Welcher Quizabend?",
+    "tischnummer": "z. B. T-01",
+    "sitzplaetze": "z. B. 6"
+  },
+  "FragenDialog.tsx": {
+    "abend": "Welcher Quizabend?",
+    "reihenfolge": "z. B. 1",
+    "fragetext": "Wie lautet die Frage?",
+    "antwort_a": "z. B. Paris",
+    "antwort_b": "z. B. Rom",
+    "antwort_c": "z. B. Madrid",
+    "antwort_d": "z. B. Berlin",
+    "punkte": "z. B. 10"
+  },
+  "AntwortenDialog.tsx": {
+    "abend": "Welcher Quizabend?",
+    "frage": "Welche Frage?",
+    "tisch": "Welcher Tisch?",
+    "teamname": "z. B. Die Schlauberger",
+    "teamcode": "z. B. TEAM-42",
+    "abgegeben_am": "Wann wurde abgegeben?"
+  }
+}

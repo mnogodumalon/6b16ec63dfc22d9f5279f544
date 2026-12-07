@@ -1,0 +1,436 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Du führst einmal im Monat einen Quizabend im Vereinsheim durch. Jeder Abend hat einen eigenen Link (QR-Code auf den Tischen); dort sehen die Teams oben den Abend und groß die gerade aktive Frage mit den Antworten A bis D, wählen eine Antwort und tippen Teamname und Tischnummer ein. Nach dem Absenden zeigt das Handy einen kurzen Teamcode für die Preisabholung und einen Knopf „Zur Rangliste“ auf eine zweite Seite mit der Punktetabelle aller Teams des Abends. Die Moderatorin schaltet im Büro genau eine Frage aktiv; Antworten auf nicht mehr aktive Fragen zählen nicht, und jede Antwort gehört zu einem Tisch, den es an diesem Abend gibt.",
+    "outside_users": [
+      {
+        "who": "Quizteams (Gäste am Tisch)",
+        "does": "antworten über den Abendlink auf die aktive Frage und sehen danach Teamcode und Rangliste"
+      }
+    ],
+    "roles": [
+      "Moderatorin (Büro)",
+      "Vereinsteam"
+    ],
+    "main_tasks": [
+      "Abend, Tische und Fragen anlegen",
+      "Genau eine Frage aktiv schalten",
+      "Rangliste und Antworten beobachten"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Moderatorin (Büro)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "quizabende",
+          "tische",
+          "fragen",
+          "antworten"
+        ]
+      },
+      {
+        "persona": "Vereinsteam",
+        "role": "standard",
+        "apps": [
+          "quizabende",
+          "tische"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "frage-aktiv-schalten",
+      "label": {
+        "de": "Frage aktiv schalten",
+        "en": "Activate question"
+      },
+      "description": "Die Moderatorin wählt einen Abend und schaltet eine seiner Fragen als gerade aktive Frage frei. Teams können dann nur auf diese Frage antworten.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "fragen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "aktiv": "fixed:true"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `frage-aktiv-schalten` — Frage aktiv schalten\nDie Moderatorin wählt einen Abend und schaltet eine seiner Fragen als gerade aktive Frage frei. Teams können dann nur auf diese Frage antworten.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFrageAktivSchaltenFlow } from '@/lib/journey/flows/FrageAktivSchalten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `fragen`: `{...flow.picks.fragen.select} {...flow.pick('fragen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Abend wählen (heute oder bald)\n2. Eine Frage dieses Abends wählen, die noch nicht aktiv ist\n3. Bestätigen: die Frage wird aktiv\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `fragen`:\n    - `aktiv`: fixed value `true` — set it in the plan step's values, never ask\n\n## Reads\n- `quizabende` columns titel, beginn, ort\n- `fragen` columns reihenfolge, fragetext, punkte, aktiv\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Frage wieder schließen“ sets aktiv=false\n- shows: `fragen.fragetext`, `fragen.aktiv`\n- next flows to offer: `frage-schliessen`\n\n## Never write these — another flow or a tool owns them\n- `tische.abend` (owner: intent `tische-anlegen`)\n- `tische.tischnummer` (owner: intent `tische-anlegen`)\n- `tische.sitzplaetze` (owner: intent `tische-anlegen`)\n- `fragen.abend` (owner: intent `fragen-erfassen`)\n- `fragen.reihenfolge` (owner: intent `fragen-erfassen`)\n- `fragen.fragetext` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_a` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_b` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_c` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_d` (owner: intent `fragen-erfassen`)\n- `fragen.richtige_antwort` (owner: intent `fragen-erfassen`)\n- `fragen.punkte` (owner: intent `fragen-erfassen`)\n- `antworten.abgegeben_am` (owner: tool `antwort-pruefen`)\n- `antworten.gewertet` (owner: tool `antwort-pruefen`)\n"
+    },
+    {
+      "slug": "frage-schliessen",
+      "label": {
+        "de": "Frage schließen",
+        "en": "Close question"
+      },
+      "description": "Die Moderatorin beendet die gerade aktive Frage, damit keine weiteren Antworten darauf zählen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "fragen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "aktiv": "fixed:false"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `frage-schliessen` — Frage schließen\nDie Moderatorin beendet die gerade aktive Frage, damit keine weiteren Antworten darauf zählen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFrageSchliessenFlow } from '@/lib/journey/flows/FrageSchliessen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `fragen`: `{...flow.picks.fragen.select} {...flow.pick('fragen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Abend wählen\n2. Die aktive Frage dieses Abends wählen\n3. Bestätigen: die Frage ist nicht mehr aktiv\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `fragen`:\n    - `aktiv`: fixed value `false` — set it in the plan step's values, never ask\n\n## Reads\n- `quizabende` columns titel, beginn, ort\n- `fragen` columns reihenfolge, fragetext, aktiv\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Frage wieder aktiv schalten“ sets aktiv=true\n- shows: `fragen.fragetext`, `fragen.aktiv`\n- next flows to offer: `frage-aktiv-schalten`\n\n## Never write these — another flow or a tool owns them\n- `tische.abend` (owner: intent `tische-anlegen`)\n- `tische.tischnummer` (owner: intent `tische-anlegen`)\n- `tische.sitzplaetze` (owner: intent `tische-anlegen`)\n- `fragen.abend` (owner: intent `fragen-erfassen`)\n- `fragen.reihenfolge` (owner: intent `fragen-erfassen`)\n- `fragen.fragetext` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_a` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_b` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_c` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_d` (owner: intent `fragen-erfassen`)\n- `fragen.richtige_antwort` (owner: intent `fragen-erfassen`)\n- `fragen.punkte` (owner: intent `fragen-erfassen`)\n- `antworten.abgegeben_am` (owner: tool `antwort-pruefen`)\n- `antworten.gewertet` (owner: tool `antwort-pruefen`)\n"
+    },
+    {
+      "slug": "tische-anlegen",
+      "label": {
+        "de": "Tische für einen Abend anlegen",
+        "en": "Set up tables for an evening"
+      },
+      "description": "Für einen Abend werden mehrere Tische auf einmal angelegt, damit Antworten nur zu Tischen kommen, die es an diesem Abend gibt.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "tische",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "abend": "picked",
+            "tischnummer": "user",
+            "sitzplaetze": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `tische-anlegen` — Tische für einen Abend anlegen\nFür einen Abend werden mehrere Tische auf einmal angelegt, damit Antworten nur zu Tischen kommen, die es an diesem Abend gibt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useTischeAnlegenFlow } from '@/lib/journey/flows/TischeAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: abend), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Abend wählen\n2. Mehrere Tische mit Tischnummer und Sitzplätzen erfassen\n3. Speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `tische` — SEVERAL per run: `flow.lists.tische` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.tische}>` on their own step; the plan creates one record per entry:\n    - `abend`: from the record the user picks in this flow\n    - `tischnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `sitzplaetze`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `quizabende` columns titel, beginn, ort\n\n## Success page\n- shows: `tische.tischnummer`, `tische.sitzplaetze`\n- next flows to offer: `fragen-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `fragen.aktiv` (owner: intent `frage-aktiv-schalten`)\n- `fragen.abend` (owner: intent `fragen-erfassen`)\n- `fragen.reihenfolge` (owner: intent `fragen-erfassen`)\n- `fragen.fragetext` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_a` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_b` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_c` (owner: intent `fragen-erfassen`)\n- `fragen.antwort_d` (owner: intent `fragen-erfassen`)\n- `fragen.richtige_antwort` (owner: intent `fragen-erfassen`)\n- `fragen.punkte` (owner: intent `fragen-erfassen`)\n- `antworten.abgegeben_am` (owner: tool `antwort-pruefen`)\n- `antworten.gewertet` (owner: tool `antwort-pruefen`)\n"
+    },
+    {
+      "slug": "fragen-erfassen",
+      "label": {
+        "de": "Fragen für einen Abend erfassen",
+        "en": "Enter questions for an evening"
+      },
+      "description": "Mehrere Fragen mit vier Antworten, richtiger Antwort und Punkten werden für einen Abend auf einmal erfasst. Sie sind zunächst nicht aktiv.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "fragen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "abend": "picked",
+            "reihenfolge": "user",
+            "fragetext": "user",
+            "antwort_a": "user",
+            "antwort_b": "user",
+            "antwort_c": "user",
+            "antwort_d": "user",
+            "richtige_antwort": "user",
+            "punkte": "user",
+            "aktiv": "fixed:false"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `fragen-erfassen` — Fragen für einen Abend erfassen\nMehrere Fragen mit vier Antworten, richtiger Antwort und Punkten werden für einen Abend auf einmal erfasst. Sie sind zunächst nicht aktiv.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFragenErfassenFlow } from '@/lib/journey/flows/FragenErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: abend), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Abend wählen\n2. Mehrere Fragen mit Reihenfolge, Text, Antworten A bis D, richtiger Antwort und Punkten erfassen\n3. Speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `fragen` — SEVERAL per run: `flow.lists.fragen` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.fragen}>` on their own step; the plan creates one record per entry:\n    - `abend`: from the record the user picks in this flow\n    - `reihenfolge`: the user enters it (bind it through the layer: form.field/…)\n    - `fragetext`: the user enters it (bind it through the layer: form.field/…)\n    - `antwort_a`: the user enters it (bind it through the layer: form.field/…)\n    - `antwort_b`: the user enters it (bind it through the layer: form.field/…)\n    - `antwort_c`: the user enters it (bind it through the layer: form.field/…)\n    - `antwort_d`: the user enters it (bind it through the layer: form.field/…)\n    - `richtige_antwort`: the user enters it (bind it through the layer: form.field/…)\n    - `punkte`: the user enters it (bind it through the layer: form.field/…)\n    - `aktiv`: fixed value `false` — set it in the plan step's values, never ask\n\n## Reads\n- `quizabende` columns titel, beginn, ort\n\n## Success page\n- shows: `fragen.reihenfolge`, `fragen.fragetext`\n- next flows to offer: `frage-aktiv-schalten`\n\n## Never write these — another flow or a tool owns them\n- `tische.abend` (owner: intent `tische-anlegen`)\n- `tische.tischnummer` (owner: intent `tische-anlegen`)\n- `tische.sitzplaetze` (owner: intent `tische-anlegen`)\n- `antworten.abgegeben_am` (owner: tool `antwort-pruefen`)\n- `antworten.gewertet` (owner: tool `antwort-pruefen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "quiz-antworten",
+      "purpose": "Gäste öffnen den Link ihres Abends und sehen oben den Abend und groß die gerade aktive Frage mit den Antworten A bis D. Sie wählen ihren Tisch aus den Tischen des Abends, wählen eine Antwort und tippen den Teamnamen ein. Nach dem Absenden zeigt das Handy den Teamcode und den Knopf „Zur Rangliste“.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "quizabende",
+          "columns": [
+            "titel",
+            "beginn",
+            "ort"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "fragen",
+          "columns": [
+            "fragetext",
+            "antwort_a",
+            "antwort_b",
+            "antwort_c",
+            "antwort_d"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "aktiv",
+                "op": "eq",
+                "value": "true"
+              }
+            ]
+          },
+          "max_records": 1
+        },
+        {
+          "entity": "tische",
+          "columns": [
+            "abend",
+            "tischnummer"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "antworten",
+          "fields": {
+            "abend": "picked",
+            "frage": "picked",
+            "tisch": "picked",
+            "gewaehlte_antwort": "user",
+            "teamname": "user",
+            "teamcode": "derived:device:der Teamcode dieses Geräts"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [
+        "antworten.frage",
+        "antworten.tisch"
+      ],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      },
+      "door_per_record": {
+        "entity": "quizabende",
+        "param": "tor",
+        "link_param": "abend",
+        "refs": {
+          "fragen": "abend",
+          "tische": "abend",
+          "antworten": "abend"
+        }
+      },
+      "vote": null,
+      "entry": {
+        "entity": "antworten",
+        "fields": [
+          {
+            "key": "tisch",
+            "required": true,
+            "pick": {
+              "entity": "tische",
+              "title": "tischnummer"
+            }
+          },
+          {
+            "key": "gewaehlte_antwort",
+            "required": true
+          },
+          {
+            "key": "teamname",
+            "required": true
+          }
+        ],
+        "linkRef": {
+          "field": "abend",
+          "preset": true
+        },
+        "shownRef": "frage",
+        "subject": {
+          "entity": "fragen",
+          "parentRef": "abend",
+          "mode": "all",
+          "conditions": [
+            {
+              "field": "aktiv",
+              "value": true
+            }
+          ],
+          "maxRecords": 1,
+          "title": "fragetext",
+          "body": [
+            "antwort_a",
+            "antwort_b",
+            "antwort_c",
+            "antwort_d"
+          ],
+          "scopedByDoor": true,
+          "onePage": true
+        },
+        "keyField": null,
+        "deviceFields": [
+          "teamcode"
+        ],
+        "entries": null,
+        "reads": {
+          "tische": [
+            "tischnummer"
+          ],
+          "fragen": [
+            "abend",
+            "aktiv"
+          ]
+        },
+        "unheld": [
+          {
+            "id": "c-seite-tisch-des-abends",
+            "kind": "custom",
+            "why": "the page does not check this rule before sending"
+          }
+        ],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": []
+      },
+      "brief": "# Public page `quiz-antworten`\nGäste öffnen den Link ihres Abends und sehen oben den Abend und groß die gerade aktive Frage mit den Antworten A bis D. Sie wählen ihren Tisch aus den Tischen des Abends, wählen eine Antwort und tippen den Teamnamen ein. Nach dem Absenden zeigt das Handy den Teamcode und den Knopf „Zur Rangliste“.\n\n## Your hook — import it, never rebuild what it owns\n`import { useQuizAntwortenPage } from '@/lib/journey/pages/QuizAntworten';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useQuizAntwortenPage({ check });` — `page.state`: loading · unavailable · missing-link · open · sent\n- `antworten` — `page.forms.antworten`: `<Bound form={…} name=\"…\" />` for `gewaehlte_antwort`, `teamname`\n  - `frage`: a choice of `fragen` — `<ChoiceGroup {...page.pick('antworten', 'frage')!} />`\n  - `tisch`: a choice of `tische` — `<ChoiceGroup {...page.pick('antworten', 'tisch')!} />`\n- shows `quizabende` (`page.lists.quizabende.records`, columns `titel`, `beginn`, `ort`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- shows `fragen` (`page.lists.fragen.records`, columns `fragetext`, `antwort_a`, `antwort_b`, `antwort_c`, `antwort_d`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- shows `tische` (`page.lists.tische.records`, columns `abend`, `tischnummer`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- THE PAGE'S OWN CHECKS — pass `check` (fresh reads before every send; return the sentence that refuses, or null): custom `c-antwort-frage-aktiv` „Diese Frage ist nicht mehr aktiv. Die Antwort zählt nicht.“; unique `c-seite-einmal-je-frage` „Dieses Team hat auf diese Frage schon geantwortet.“; custom `c-seite-tisch-des-abends` „Diesen Tisch gibt es an diesem Abend nicht.“\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    },
+    {
+      "slug": "quiz-rangliste",
+      "purpose": "Zeigt die Punktetabelle aller Teams dieses Abends anhand der gewerteten Antworten. Erreichbar über den Knopf „Zur Rangliste“ nach dem Absenden.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "quizabende",
+          "columns": [
+            "titel",
+            "beginn",
+            "ort"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "antworten",
+          "columns": [
+            "teamname",
+            "teamcode",
+            "frage",
+            "tisch"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "gewertet",
+                "op": "eq",
+                "value": "true"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      },
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `quiz-rangliste`\nZeigt die Punktetabelle aller Teams dieses Abends anhand der gewerteten Antworten. Erreichbar über den Knopf „Zur Rangliste“ nach dem Absenden.\n\n## Your hook — import it, never rebuild what it owns\n`import { useQuizRanglistePage } from '@/lib/journey/pages/QuizRangliste';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useQuizRanglistePage();` — `page.state`: loading · unavailable · missing-link · open · sent\n- shows `quizabende` (`page.lists.quizabende.records`, columns `titel`, `beginn`, `ort`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- shows `antworten` (`page.lists.antworten.records`, columns `teamname`, `teamcode`, `frage`, `tisch`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "antwort-pruefen",
+      "purpose": "Läuft beim Eingang jeder Antwort. Trägt den Abgabezeitpunkt von der Serveruhr ein und setzt Wird gewertet nur dann auf ja, wenn die Frage in diesem Moment aktiv ist, zum gewählten Abend gehört, der Tisch zu diesem Abend gehört und dasselbe Gerät (Teamcode) auf diese Frage nicht schon früher geantwortet hat. Die frühere Antwort gilt, die spätere bleibt unverändert stehen und wird nur nicht gewertet."
+    },
+    {
+      "id": "fragen-nur-eine-aktiv",
+      "purpose": "Hält in fragen „Aktuell aktiv“ eindeutig: wird es bei einem Datensatz gesetzt, wird es bei allen anderen mit demselben „Abend“ zurückgesetzt"
+    },
+    {
+      "id": "antworten-nur-eine-gewertet",
+      "purpose": "Hält in antworten „Wird gewertet“ eindeutig: wird es bei einem Datensatz gesetzt, wird es bei allen anderen mit demselben „Abend“ zurückgesetzt"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Antworten, Tische und Fragen einsehen und pflegen",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Fragen und Abende im Büro anlegen und bearbeiten",
+      "feature": "record_form"
+    }
+  ],
+  "ownership": {
+    "fragen": {
+      "aktiv": "intent:fragen-erfassen",
+      "abend": "intent:fragen-erfassen",
+      "reihenfolge": "intent:fragen-erfassen",
+      "fragetext": "intent:fragen-erfassen",
+      "antwort_a": "intent:fragen-erfassen",
+      "antwort_b": "intent:fragen-erfassen",
+      "antwort_c": "intent:fragen-erfassen",
+      "antwort_d": "intent:fragen-erfassen",
+      "richtige_antwort": "intent:fragen-erfassen",
+      "punkte": "intent:fragen-erfassen"
+    },
+    "tische": {
+      "abend": "intent:tische-anlegen",
+      "tischnummer": "intent:tische-anlegen",
+      "sitzplaetze": "intent:tische-anlegen"
+    },
+    "antworten": {
+      "abgegeben_am": "tool:antwort-pruefen",
+      "gewertet": "tool:antwort-pruefen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Die gerade aktive Frage des nächsten Abends",
+      "Eingegangene Antworten je Frage",
+      "Punktetabelle der Teams je Abend",
+      "Tische des Abends"
+    ],
+    "hints": [
+      "Die Moderatorin schaltet im Büro genau eine Frage aktiv",
+      "Link und QR-Code je Abend stehen in der Übersicht bereit"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
