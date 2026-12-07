@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "quiz-antworten",
+      "component": "designed/QuizAntworten",
+      "title": "Quizabend: Jetzt mitraten",
+      "endpoints": [
+        {
+          "entity": "quizabende",
+          "op": "list",
+          "fields": [
+            "titel",
+            "beginn",
+            "ort"
+          ]
+        },
+        {
+          "entity": "fragen",
+          "op": "list",
+          "fields": [
+            "fragetext",
+            "antwort_a",
+            "antwort_b",
+            "antwort_c",
+            "antwort_d",
+            "abend",
+            "aktiv"
+          ],
+          "scope": "r.v_aktiv == True",
+          "scope_description": "Aktuell aktiv ist „true“",
+          "max_records": 1
+        },
+        {
+          "entity": "tische",
+          "op": "list",
+          "fields": [
+            "abend",
+            "tischnummer"
+          ]
+        },
+        {
+          "entity": "antworten",
+          "op": "create",
+          "fields": [
+            "abend",
+            "frage",
+            "tisch",
+            "gewaehlte_antwort",
+            "teamname",
+            "teamcode"
+          ],
+          "typed": [
+            "gewaehlte_antwort"
+          ]
+        }
+      ],
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      },
+      "door_per_record": true
+    },
+    {
+      "slug": "quiz-rangliste",
+      "component": "designed/QuizRangliste",
+      "title": "Rangliste des Abends",
+      "endpoints": [
+        {
+          "entity": "quizabende",
+          "op": "list",
+          "fields": [
+            "titel",
+            "beginn",
+            "ort"
+          ]
+        },
+        {
+          "entity": "antworten",
+          "op": "list",
+          "fields": [
+            "teamname",
+            "teamcode",
+            "frage",
+            "tisch",
+            "abend"
+          ],
+          "scope": "r.v_gewertet == True",
+          "scope_description": "Wird gewertet ist „true“"
+        }
+      ],
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      }
+    }
+  ]
+}
